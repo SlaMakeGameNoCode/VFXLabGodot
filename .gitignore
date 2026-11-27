@@ -1,0 +1,6 @@
+# Your own work stays on your machine
+exports/
+effects/*.json
+*.log
+node_modules/
+.DS_Store

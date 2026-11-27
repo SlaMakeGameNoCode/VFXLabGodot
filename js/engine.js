@@ -1152,7 +1152,7 @@ class Engine {
     this.particleCount = pc;
     this.grid.visible = this.view.grid && !clean; this.dummy.visible = this.view.dummy;
     const hasBack = this.fBack.on && !clean, hasFront = this.fFront.on && !clean;
-    this.bg.set(clean || hasBack ? '#000000' : (p.bg || '#0b0c13'));
+    this.bg.set(opts && opts.clear ? opts.clear : clean || hasBack ? '#000000' : (p.bg || '#0b0c13'));
     r.setRenderTarget(this.rt); r.setClearColor(this.bg, hasBack ? 0 : 1); r.clear(true, true, false);
     r.render(this.scene, this.camera);
     const b = p.bloom || {}, bloomOn = this.view.bloom && this.mips.length > 1 && b.strength > 0;

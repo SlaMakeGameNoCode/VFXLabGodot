@@ -519,7 +519,7 @@ async function persistMedia(m, file) {
     } catch (e) {}
   } else { m.temp = true; lastJSON = JSON.stringify(project); renderLib(); toast('This video stays for this session only. Import it again after a reload.'); }
 }
-async function importMedia(files) {
+async function importMedia(files, quiet) {
   const added = [];
   for (const f of files) {
     const kind = /^video\//.test(f.type) ? 'video' : /^image\//.test(f.type) ? 'image' : null;
@@ -530,7 +530,7 @@ async function importMedia(files) {
     added.push(m); persistMedia(m, f);
   }
   if (!added.length) return [];
-  commit(); renderLib(); useDialog(added[0], added.length);
+  commit(); renderLib(); if (!quiet) useDialog(added[0], added.length);
   return added;
 }
 function removeMedia(m) {
@@ -1006,7 +1006,10 @@ function start(data) {
     else if (k === 'delete' || k === 'backspace') { const l = selLayer(), p = selPath(); if (l) delLayer(l); else if (p && selPt >= 0 && p.points.length > 2) { p.points.splice(selPt, 1); selPt = -1; eng.syncPath(p); commit(); rebuildHandles(); renderInsp(); } }
   });
   try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ project: snapshot(), time })); } catch (e) {}
-  window.__hanabi = { eng, load: i => loadProject(D.PRESETS[i].build()), seek: t => { time = t; playing = false; setPlayIcon(); }, look: n => applyLook(D.LOOKS.find(k => k.name === n)), importMedia, addMediaLayer, recolor, shuffleVariation, select, get project() { return project; } };
+  window.__hanabi = { eng, load: i => loadProject(D.PRESETS[i].build()), seek: t => { time = t; playing = false; setPlayIcon(); }, look: n => applyLook(D.LOOKS.find(k => k.name === n)), importMedia, addMediaLayer, recolor, shuffleVariation, select, get project() { return project; },
+    /* control channel (js/control.js) */
+    SCHEMA, loadProject, commit, renderAll, renderLib, snapshot, applyCam, applyLook, onResize, toast, removeMedia,
+    get time() { return time; }, get playing() { return playing; }, play: on => { playing = on !== false; setPlayIcon(); } };
   requestAnimationFrame(tick);
 }
 const hot = window.claude && window.claude.hot;
