@@ -81,6 +81,10 @@ Then ask the agent for an effect, for example "make a one-shot ice slash seen fr
 
 Put them in the `env` block of your MCP configuration. The server only listens on 127.0.0.1 and refuses requests from other web origins.
 
+## Game effect library
+
+If the `library/` folder is present, the editor lists effects imported from two games under **Library** (one collapsible group each), and the MCP tools `list_effects` / `open_effect {name, group}` reach them. They are approximations rebuilt from the original particle settings and can be edited and exported to Godot like any other effect. See [`library/README.md`](library/README.md) for what is faithful and what is not, and [`library/SOURCES.md`](library/SOURCES.md) for where each effect came from. Imported 3D models are rendered by `mesh` layers with `prim: "custom"`.
+
 ## Godot export
 
 `export_godot` bakes the timeline from the effect's camera into a cropped sprite sheet with alpha and writes, in `res://vfx/<name>/` by default:

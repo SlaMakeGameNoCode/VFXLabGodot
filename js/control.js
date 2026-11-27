@@ -41,6 +41,10 @@ function toGrad(v, key) {
   return v.map(p => Array.isArray(p) ? { t: p[0], c: p[1] } : { t: +p.t, c: p.c }).sort((a, b) => a.t - b.t);
 }
 const CURVE_KEYS = ['alphaCurve', 'sizeCurve', 'visCurve'];
+/* page errors since the last render, so the agent sees broken textures, shaders and so on */
+const pageErrors = [];
+window.addEventListener('error', e => { if (pageErrors.length < 20) pageErrors.push(String(e.message || e.target && e.target.src || 'error').slice(0, 200)); }, true);
+window.addEventListener('unhandledrejection', e => { if (pageErrors.length < 20) pageErrors.push('promise: ' + String(e.reason && e.reason.message || e.reason).slice(0, 200)); });
 
 /* ───────── schema ───────── */
 const fnVal = v => typeof v === 'function' ? v() : v;
@@ -226,6 +230,17 @@ function edit({ ops }) {
   return { results, warnings, layers: P().layers.length };
 }
 
+/* images load asynchronously: wait for them, or the first frames draw a white placeholder */
+async function mediaReady(timeout = 8000) {
+  const t0 = performance.now();
+  for (;;) {
+    const miss = P().media.filter(m => !H().eng.media.get(m.id));
+    if (!miss.length) return [];
+    if (performance.now() - t0 > timeout) return miss.map(m => m.name);
+    await new Promise(r => setTimeout(r, 40));
+  }
+}
+
 /* ───────── rendering ───────── */
 const glCanvas = () => document.querySelector('#gl');
 function withView(o, fn) {
@@ -236,28 +251,36 @@ function withView(o, fn) {
 }
 function label(ctx, text, x, y) { ctx.font = '600 15px system-ui, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeText(text, x, y); ctx.fillStyle = '#fff'; ctx.fillText(text, x, y); }
 
-function render(o) {
+async function render(o) {
+  const missing = await mediaReady();
   const p = P(), W = o.width || 960, Hh = o.height || 540, clean = o.clean !== false;
   const times = o.times && o.times.length ? o.times : Array.from({ length: o.count || 9 }, (_, i) => r3((i + .5) / (o.count || 9) * p.duration));
   const cols = o.cols || Math.min(times.length, times.length <= 4 ? 2 : 3), rows = Math.ceil(times.length / cols);
   const tw = Math.min(o.thumb || 480, W), th = Math.round(tw * Hh / W);
   const sheet = document.createElement('canvas'); sheet.width = cols * tw + (cols + 1) * 4; sheet.height = rows * th + (rows + 1) * 4;
   const sc = sheet.getContext('2d'); sc.fillStyle = '#222'; sc.fillRect(0, 0, sheet.width, sheet.height);
-  const frames = [];
+  const frames = [], stats = [], sm = document.createElement('canvas'); sm.width = 96; sm.height = Math.max(8, Math.round(96 * Hh / W));
+  const smc = sm.getContext('2d', { willReadFrequently: true });
   withCamera(o.camera, () => withView(o, e => {
     e.resize(W, Hh, 1);
     times.forEach((t, i) => {
       e.render(t, { clean });
+      smc.clearRect(0, 0, sm.width, sm.height); smc.drawImage(glCanvas(), 0, 0, sm.width, sm.height);
+      const d = smc.getImageData(0, 0, sm.width, sm.height).data; let lit = 0, white = 0; const n = d.length / 4;
+      for (let k = 0; k < d.length; k += 4) { const mx = Math.max(d[k], d[k + 1], d[k + 2]), mn = Math.min(d[k], d[k + 1], d[k + 2]); if (mx > 12) lit++; if (mn > 235) white++; }
+      stats.push({ t: +(+t).toFixed(3), lit: +(lit / n).toFixed(3), white: +(white / n).toFixed(3) });
       if (o.frames !== false) frames.push(glCanvas().toDataURL('image/png'));
       const x = 4 + (i % cols) * (tw + 4), y = 4 + Math.floor(i / cols) * (th + 4);
       sc.drawImage(glCanvas(), x, y, tw, th); if (o.labels !== false) label(sc, `t=${(+t).toFixed(2)}s`, x + 8, y + 20);
     });
   }));
-  return { times, width: W, height: Hh, frames, sheet: sheet.toDataURL('image/jpeg', .86), sheetCols: cols };
+  return { times, width: W, height: Hh, frames, sheet: sheet.toDataURL('image/jpeg', .86), sheetCols: cols, stats, errors: pageErrors.splice(0).concat(missing.length ? ['textures not loaded: ' + missing.join(', ')] : []) };
 }
 
 /* bake the timeline into a cropped flipbook with real alpha, for game engines */
-function bake(o) {
+async function bake(o) {
+  const missingTex = await mediaReady();
+  if (missingTex.length) throw new Error('textures not loaded: ' + missingTex.join(', '));
   const p = P(), fps = o.fps || 30, W = o.width || 1280, Hh = o.height || 720, maxCell = o.max_cell || 256, pad = o.pad ?? 6;
   const dual = o.alpha === 'dual', loop = o.loop != null ? !!o.loop : p.loop !== false, thr = 4;
   let n = loop ? Math.max(1, Math.round(p.duration * fps)) : Math.floor(p.duration * fps + 1e-6) + 1;
@@ -371,6 +394,7 @@ async function loadSaved() {
 /* ───────── command table ───────── */
 const CMDS = {
   ping: () => ({ ok: true, title: document.title }),
+  reload() { setTimeout(() => location.reload(), 60); return { reloading: true }; },
   info,
   get(o) { if (o.layer) return D.clone(findLayer(o.layer)); if (o.path) return D.clone(findPath(o.path)); return o.full ? H().snapshot() : info(); },
   schema(o) {
@@ -382,13 +406,13 @@ const CMDS = {
       project: { duration: '0.2…30 s', loop: 'bool', bg: '#hex', exposure: 'number', bloom: '{strength, radius, threshold}', figure: 'bool: show the 1.75-unit mannequin' }
     };
   },
-  presets: () => D.PRESETS.map((x, i) => ({ index: i, name: x.name, saved: x.saved || false })),
-  load(o) {
+  presets: () => D.PRESETS.map((x, i) => ({ index: i, name: x.name, group: x.group || (x.saved ? 'saved' : 'starter'), saved: x.saved || false, note: x.note || undefined })),
+  async load(o) {
     let proj;
     if (o.project) proj = o.project;
-    else { const x = typeof o.index === 'number' ? D.PRESETS[o.index] : D.PRESETS.find(k => k.name === o.name); if (!x) throw new Error(`no effect named "${o.name}"`); proj = x.build(); }
+    else { const x = typeof o.index === 'number' ? D.PRESETS[o.index] : D.PRESETS.find(k => k.name === o.name && (!o.group || k.group === o.group)); if (!x) throw new Error(`no effect named "${o.name}"`); proj = await x.build(); }
     if (!proj || !Array.isArray(proj.layers)) throw new Error('not a VFX.LAB effect');
-    H().loadProject(proj); return info();
+    H().loadProject(proj); await mediaReady(); return info();
   },
   new(o) {
     const proj = D.baseProject(o.name || 'New effect', U.clamp(o.duration || 1.2, .2, 30), o.camera);

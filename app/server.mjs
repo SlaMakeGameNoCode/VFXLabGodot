@@ -41,7 +41,9 @@ const run = (cmd, args, opts = {}) => new Promise(res => execFile(cmd, args, Obj
 /* ───────── editor clients (server-sent events) ───────── */
 const clients = new Map(); let clientSeq = 0, cmdSeq = 0;
 const pending = new Map();
-function latestClient() { let c = null; for (const v of clients.values()) if (!c || v.seq > c.seq) c = v; return c; }
+// VFXLAB_PREFER: regex on the editor's user agent (e.g. "Headless"); matching editors win over the others.
+const PREFER = process.env.VFXLAB_PREFER ? new RegExp(process.env.VFXLAB_PREFER) : null;
+function latestClient() { let c = null, pc = null; for (const v of clients.values()) { if (!c || v.seq > c.seq) c = v; if (PREFER && PREFER.test(v.ua) && (!pc || v.seq > pc.seq)) pc = v; } return pc || c; }
 function toPage(cmd, args = {}, timeout = 120000) {
   const c = latestClient();
   if (!c) { const e = new Error('No VFX.LAB editor window is open. Open it with the vfx-lab command (or vfx-lab --headless).'); e.code = 'NO_EDITOR'; return Promise.reject(e); }
@@ -74,10 +76,10 @@ const IMPL = {
   },
   async get_schema(a) { return [text(await toPage('schema', a))]; },
   async list_effects() { return [text(await toPage('presets'))]; },
-  async open_effect({ name, path: p }) {
+  async open_effect({ name, group, path: p }) {
     if (p) { const proj = JSON.parse(await fsp.readFile(checkRead(p), 'utf8')); return [text(await toPage('load', { project: proj }))]; }
     if (!name) throw new Error('pass name or path');
-    return [text(await toPage('load', { name }))];
+    return [text(await toPage('load', { name, group }))];
   },
   async new_effect(a) { return [text(await toPage('new', a))]; },
   async get_effect(a) { return [text(await toPage('get', a))]; },
@@ -90,7 +92,7 @@ const IMPL = {
     const files = [];
     if (a.save_frames !== false) for (let i = 0; i < r.frames.length; i++) { const f = path.join(dir, `t-${(+r.times[i]).toFixed(2)}.png`); await fsp.writeFile(f, b64(r.frames[i])); files.push(f); }
     const sheet = path.join(dir, 'contact.jpg'); await fsp.writeFile(sheet, b64(r.sheet));
-    return [text({ effect: info.name, times: r.times, size: [r.width, r.height], contactSheet: sheet, frames: files }), image(r.sheet)];
+    return [text(Object.assign({ effect: info.name, times: r.times, size: [r.width, r.height], contactSheet: sheet, frames: files, coverage: r.stats.map(s => `${s.t}s lit ${Math.round(s.lit * 100)}%${s.white > .08 ? ' blown-out ' + Math.round(s.white * 100) + '%' : ''}`) }, r.errors && r.errors.length ? { pageErrors: r.errors } : {})), image(r.sheet)];
   },
   async import_texture(a) {
     const p = checkRead(a.path), ext = path.extname(p).toLowerCase(), mime = MIME[ext];
@@ -226,7 +228,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       if (req.headers['x-vfxlab'] !== '1') return json(res, 403, { error: 'missing X-VFXLab header' });
-      if (p === '/api/status') return json(res, 200, { app: 'VFX.LAB', version: VERSION, port: PORT, root: ROOT, editors: clients.size, pid: process.pid });
+      if (p === '/api/status') return json(res, 200, { app: 'VFX.LAB', version: VERSION, port: PORT, root: ROOT, editors: clients.size, pid: process.pid, target: (latestClient() || {}).seq || null, clients: [...clients.values()].map(c => ({ seq: c.seq, headless: /Headless/.test(c.ua) })) });
       if (p === '/api/effects') return json(res, 200, await listEffects());
       if (p === '/api/reply' && req.method === 'POST') {
         const m = await body(req), w = pending.get(m.id);

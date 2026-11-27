@@ -38,7 +38,7 @@ export const TOOLS = [
   {
     name: 'open_effect', editor: true,
     description: 'Open an effect by library name, or from a .json effect file on disk. Replaces what is open (the user can undo).',
-    inputSchema: { type: 'object', properties: { name: str, path: { ...str, description: 'Absolute path of a VFX.LAB .json effect file.' } } }
+    inputSchema: { type: 'object', properties: { name: str, group: { ...str, description: 'Library group id when the name is not unique, e.g. cj-procedural, rpg-sword (see list_effects).' }, path: { ...str, description: 'Absolute path of a VFX.LAB .json effect file.' } } }
   },
   {
     name: 'new_effect', editor: true,

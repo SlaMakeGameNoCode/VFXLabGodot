@@ -40,7 +40,7 @@ const DEFAULTS = {
     grad: gr('#2a2bd6', '#3d8bff', '#9ff3ff', '#ffffff'), sizeCurve: cv(0, .9, .15, 1, 1, 0), intensity: 2.2
   }),
   mesh: Object.assign({}, BASE, SURF, {
-    prim: 'ring', inner: .78, taper: 1, spikes: 28, seed: 1, size: [2.4, 1, 2.4], rot: [0, 0, 0], spin: 0, facing: 'none', alignPath: false,
+    prim: 'ring', mesh: null, inner: .78, taper: 1, spikes: 28, seed: 1, size: [2.4, 1, 2.4], rot: [0, 0, 0], spin: 0, facing: 'none', alignPath: false,
     twist: 0, wobble: 0, wobTile: 3, wobSpeed: 1, fadeV0: .12, fadeV1: .3, fresnel: 0, fresPow: 2,
     dur: .7, tile: [8, 1], scroll: [0, .6], cut: .2, fill: .4, core: .4, edgeBoost: 1, gradMap: 'noise',
     grad: gr('#3b2bd6', '#59b6ff', '#d9fbff'), sizeCurve: cv(0, .1, .25, .75, 1, 1), visCurve: cv(0, 1, .3, 1, 1, 0), intensity: 2.4

@@ -617,6 +617,14 @@ function spikesGeo(count, inner, seed, flat) {
   return g;
 }
 const TAU = Math.PI * 2;
+/* imported models: VFX.meshes[name] = { p: positions, n: normals, uv, i: indices } (flat arrays), see library/meshes.js */
+function modelGeo(m) {
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(m.p, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(m.n && m.n.length === m.p.length ? m.n : new Array(m.p.length).fill(0).map((_, k) => k % 3 === 1 ? 1 : 0), 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(m.uv && m.uv.length === m.p.length / 3 * 2 ? m.uv : new Array(m.p.length / 3 * 2).fill(0), 2));
+  g.setIndex(m.i); return g;
+}
 function primGeometry(l) {
   const inner = clamp(l.inner, 0, .99), tp = l.taper;
   switch (l.prim) {
@@ -628,6 +636,7 @@ function primGeometry(l) {
     case 'plane': return surfGeo((u, v) => [u * 2 - 1, 0, v * 2 - 1], 24, 24);
     case 'spikes': return spikesGeo(clamp(Math.round(l.spikes), 3, 400), inner * .9, l.seed | 0, false);
     case 'burst': return spikesGeo(clamp(Math.round(l.spikes), 3, 400), inner * .9, l.seed | 0, true);
+    case 'custom': { const m = VFX.meshes && VFX.meshes[l.mesh]; return m ? modelGeo(m) : surfGeo((u, v) => [u * 2 - 1, 0, v * 2 - 1], 4, 4); }
     default: return surfGeo((u, v) => { const r = lerp(inner, 1, v); return [Math.cos(u * TAU) * r, 0, Math.sin(u * TAU) * r]; }, 128, 12);
   }
 }
@@ -645,7 +654,7 @@ class MeshFX {
     this.P = new T.Vector3(); this.Tn = new T.Vector3(); this.q = new T.Quaternion(); this.q2 = new T.Quaternion(); this.eu = new T.Euler();
   }
   sync(l) {
-    const key = [l.prim, l.inner, l.taper, l.spikes, l.seed].join('|');
+    const key = [l.prim, l.inner, l.taper, l.spikes, l.seed, l.prim === 'custom' ? l.mesh : ''].join('|');
     if (key !== this.key) { this.obj.geometry.dispose(); this.obj.geometry = primGeometry(l); this.key = key; }
     const u = this.mat.uniforms;
     bakeRamp(this.ramp, l); applySurf(u, l, !!WRAPPED[l.prim], this.eng);
@@ -1200,5 +1209,6 @@ class Engine {
     if (this.view.paths && !clean) { r.setRenderTarget(null); r.clearDepth(); r.render(this.helpers, this.camera); }
   }
 }
+VFX.meshes = VFX.meshes || {};
 VFX.Engine = Engine; VFX.SPRITES = SPRITES; VFX.NOISE_TYPES = NOISE_TYPES;
 })();

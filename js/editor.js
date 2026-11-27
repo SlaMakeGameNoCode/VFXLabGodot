@@ -308,7 +308,7 @@ const SCHEMA = {
   ],
   mesh: [
     TIMING,
-    { title: 'Shape', fields: [S('prim', 'Mesh', [['ring', 'Ring'], ['disc', 'Disc'], ['cylinder', 'Cylinder / cone'], ['sphere', 'Sphere'], ['dome', 'Dome'], ['torus', 'Torus'], ['plane', 'Plane'], ['spikes', 'Spike burst'], ['burst', 'Flat spike burst']]), R('inner', 'Inner radius', 0, .98, .01, { show: l => ['ring', 'torus', 'spikes', 'burst'].includes(l.prim) }), R('taper', 'Top radius', 0, 4, .01, { show: l => l.prim === 'cylinder' }), R('spikes', 'Spikes', 3, 120, 1, { show: l => l.prim === 'spikes' || l.prim === 'burst' }), R('seed', 'Seed', 1, 99, 1, { show: l => l.prim === 'spikes' || l.prim === 'burst' }), VEC('size', 'Size', .05), { t: 'curve', k: 'sizeCurve', label: 'Scale over time', vmax: 1.25 }, VEC('rot', 'Rotation °', 1), R('spin', 'Spin °/s', -720, 720, 1), S('facing', 'Facing', [['none', 'World'], ['camera', 'Camera']]), VEC('pos', 'Offset', .05)] },
+    { title: 'Shape', fields: [S('prim', 'Mesh', [['ring', 'Ring'], ['disc', 'Disc'], ['cylinder', 'Cylinder / cone'], ['sphere', 'Sphere'], ['dome', 'Dome'], ['torus', 'Torus'], ['plane', 'Plane'], ['spikes', 'Spike burst'], ['burst', 'Flat spike burst'], ['custom', 'Imported model']]), S('mesh', 'Model', () => [[null, 'None']].concat(Object.keys(V.meshes || {}).sort().map(k => [k, k])), { show: l => l.prim === 'custom' }), R('inner', 'Inner radius', 0, .98, .01, { show: l => ['ring', 'torus', 'spikes', 'burst'].includes(l.prim) }), R('taper', 'Top radius', 0, 4, .01, { show: l => l.prim === 'cylinder' }), R('spikes', 'Spikes', 3, 120, 1, { show: l => l.prim === 'spikes' || l.prim === 'burst' }), R('seed', 'Seed', 1, 99, 1, { show: l => l.prim === 'spikes' || l.prim === 'burst' }), VEC('size', 'Size', .05), { t: 'curve', k: 'sizeCurve', label: 'Scale over time', vmax: 1.25 }, VEC('rot', 'Rotation °', 1), R('spin', 'Spin °/s', -720, 720, 1), S('facing', 'Facing', [['none', 'World'], ['camera', 'Camera']]), VEC('pos', 'Offset', .05)] },
     { title: 'Path', fields: [S('pathId', 'Path', pathOpts), R('pathFrom', 'From', 0, 1, .01, { show: l => l.pathId }), R('pathTo', 'To', 0, 1, .01, { show: l => l.pathId }), S('pathEase', 'Easing', EASES, { show: l => l.pathId }), B('alignPath', 'Align to path', { show: l => l.pathId })] },
     { title: 'Deform', fields: [R('twist', 'Twist', -8, 8, .05), R('wobble', 'Wobble', 0, 1, .01), R('wobTile', 'Wobble detail', 1, 12, 1, { show: l => l.wobble > 0 }), R('wobSpeed', 'Wobble speed', 0, 6, .05, { show: l => l.wobble > 0 })] },
     SURFACE(true),
@@ -486,7 +486,7 @@ async function getAssets() {
 }
 function saveMediaSoon() { clearTimeout(mediaSaveT); mediaSaveT = setTimeout(() => { try { localStorage.setItem('hanabi.media', JSON.stringify(mediaData)); } catch (e) {} }, 600); }
 function absorbMedia(p) { if (p && p.mediaData) { Object.assign(mediaData, p.mediaData); delete p.mediaData; saveMediaSoon(); } return p; }
-function mediaSrc(m) { return mediaBlob[m.id] || (m.asset ? '/_blob/' + m.asset : mediaData[m.id]) || null; }
+function mediaSrc(m) { return mediaBlob[m.id] || (m.asset ? '/_blob/' + m.asset : mediaData[m.id]) || m.url || null; }
 function loadMediaEl(m) {
   return new Promise(res => {
     const src = mediaSrc(m); if (!src) { res(false); return; }
@@ -598,10 +598,18 @@ function shuffleVariation() {
 /* ───────── library ───────── */
 function renderLib() {
   const root = $('#lib'), st = root.scrollTop; root.innerHTML = '';
+  const presetBtn = p => h('button', { class: 'preset', title: p.note || null, onclick: () => Promise.resolve(p.build()).then(loadProject).catch(e => toast('Could not open ' + p.name + ': ' + e.message)) },
+    h('i', { style: `background:radial-gradient(120% 140% at 85% 0%,${p.swatch[2]} 0%,${p.swatch[1]} 28%,${p.swatch[0]} 62%,#0b0c13 100%)` }), h('span', { text: p.name }));
   const ps = h('div', { class: 'presets' });
-  D.PRESETS.forEach(p => ps.append(h('button', { class: 'preset', onclick: () => loadProject(p.build()) },
-    h('i', { style: `background:radial-gradient(120% 140% at 85% 0%,${p.swatch[2]} 0%,${p.swatch[1]} 28%,${p.swatch[0]} 62%,#0b0c13 100%)` }), h('span', { text: p.name }))));
+  D.PRESETS.filter(p => !p.group).forEach(p => ps.append(presetBtn(p)));
   root.append(h('section', { class: 'sec' }, h('h3', { text: 'Starter effects' }), ps));
+  (D.GROUPS || []).forEach(g => {
+    const list = D.PRESETS.filter(p => p.group === g.id); if (!list.length) return;
+    const gp = h('div', { class: 'presets' }); list.forEach(p => gp.append(presetBtn(p)));
+    const det = h('details', { class: 'sub' }, h('summary', { text: g.title + ' (' + list.length + ')' }), g.note ? h('p', { class: 'note', text: g.note }) : null, gp);
+    det.open = !!grpOpen['grp_' + g.id]; det.addEventListener('toggle', () => { grpOpen['grp_' + g.id] = det.open; });
+    root.append(h('section', { class: 'sec' }, det));
+  });
 
   const lg = h('div', { class: 'looks' }), lk = project.look, lkDone = final => { if (final) commit(); };
   D.LOOKS.forEach(k => lg.append(h('button', { class: 'look' + (lk.name === k.name ? ' on' : ''), onclick: () => applyLook(k) }, h('i', { style: `background:linear-gradient(135deg,${k.sw[0]} 50%,${k.sw[1]} 50%)` }), h('span', { text: k.name }))));
@@ -1006,7 +1014,7 @@ function start(data) {
     else if (k === 'delete' || k === 'backspace') { const l = selLayer(), p = selPath(); if (l) delLayer(l); else if (p && selPt >= 0 && p.points.length > 2) { p.points.splice(selPt, 1); selPt = -1; eng.syncPath(p); commit(); rebuildHandles(); renderInsp(); } }
   });
   try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ project: snapshot(), time })); } catch (e) {}
-  window.__hanabi = { eng, load: i => loadProject(D.PRESETS[i].build()), seek: t => { time = t; playing = false; setPlayIcon(); }, look: n => applyLook(D.LOOKS.find(k => k.name === n)), importMedia, addMediaLayer, recolor, shuffleVariation, select, get project() { return project; },
+  window.__hanabi = { eng, load: i => { const b = D.PRESETS[i].build(); return b && b.then ? b.then(loadProject) : loadProject(b); }, seek: t => { time = t; playing = false; setPlayIcon(); }, look: n => applyLook(D.LOOKS.find(k => k.name === n)), importMedia, addMediaLayer, recolor, shuffleVariation, select, get project() { return project; },
     /* control channel (js/control.js) */
     SCHEMA, loadProject, commit, renderAll, renderLib, snapshot, applyCam, applyLook, onResize, toast, removeMedia,
     get time() { return time; }, get playing() { return playing; }, play: on => { playing = on !== false; setPlayIcon(); } };

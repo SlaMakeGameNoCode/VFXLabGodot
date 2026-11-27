@@ -147,7 +147,18 @@ add_child(fx)
 - `verify` (mặc định bật): công cụ chạy Godot headless để import và nạp cảnh, kết quả ở `godot.ok`. `ok: false` hoặc có `errors` thì chưa được báo xong.
 - Hiệu ứng nướng sẵn không đổi theo hướng: đòn chém sang trái thì lật node (`scale.x = -1`), không xuất bản thứ hai. Hướng nào không lật được (từ trên so với từ dưới ở góc nghiêng) thì xuất bản riêng và đặt tên theo hướng (`_up`, `_down`).
 
-## 11. Kiểm trước khi báo xong
+## 11. Thư viện hiệu ứng của game (RPG, Castle Journey)
+
+Nếu thư mục `library/` có mặt, `list_effects` trả thêm các hiệu ứng nhập từ hai game, mỗi cái có `group`: `rpg-<vũ khí>` (sword, katana, dualblades, greataxe, hammer, gauntlet, bow, shuriken, javelin, staff, orb, spellbook, lyre, scythe, stick, flintlock), `rpg-aura`, `rpg-other`, `cj-sourcevfx`, `cj-procedural`. Mở bằng `open_effect {name, group}`.
+
+- **Dùng làm điểm xuất phát** cho hiệu ứng cùng loại (bảng mục 4 vẫn đúng, thêm hàng "hiệu ứng của game": chọn theo vũ khí hoặc theo `cj-procedural` cho nổ, trúng đòn, khói, bụi, khiên, cổng, sét, chữa lành).
+- Đây là bản **xấp xỉ**. Hiệu ứng làm từ sprite (aura, trúng đòn, tia lửa, vòng phép, nổ) gần bản gốc. Hiệu ứng dựa trên mô hình 3D và mặt nạ shader (vệt chém cung, lốc xoáy, sóng đất) giữ nhịp và màu nhưng khác mép và kiểu tan. Mỗi hiệu ứng ghi phần đã bỏ trong `meta.notes`.
+- Mỗi hiệu ứng mở với camera dùng khi duyệt bản gốc, có thể không phải camera game của người dùng: đặt lại `set_camera` theo guide mục 2 trước khi xuất sang Godot.
+- Texture nằm ở `library/textures/` (PNG, tối đa 512 px). Muốn dùng lại hình của một hiệu ứng cho hiệu ứng khác: `import_texture` với đường dẫn file đó, hoặc sao chép lớp bằng `get_effect` rồi `add_layer`.
+- Mô hình 3D nhập vào (`prim: "custom"`, trường `mesh`) chỉ dùng được cho lớp `mesh`; tên mô hình có trong `get_schema mesh`.
+- Hiệu ứng thư viện xuất sang Godot như mọi hiệu ứng khác (mục 10). Kiểm quyền sử dụng tài nguyên trước khi đưa vào game phát hành: nguồn của từng hiệu ứng ở `library/SOURCES.md`.
+
+## 12. Kiểm trước khi báo xong
 
 - [ ] Đã nhìn contact sheet của bản cuối (không phải bản trước đó).
 - [ ] Khung đẹp nhất: đọc được hình, còn màu chủ đạo, không loá trắng quá ¼.
