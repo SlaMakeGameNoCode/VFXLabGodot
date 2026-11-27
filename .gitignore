@@ -4,3 +4,9 @@ effects/*.json
 *.log
 node_modules/
 .DS_Store
+
+# Effects imported from games on your own machine
+library-private/
+
+# importer intermediates
+_parts/

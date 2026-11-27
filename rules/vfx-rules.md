@@ -147,16 +147,15 @@ add_child(fx)
 - `verify` (mặc định bật): công cụ chạy Godot headless để import và nạp cảnh, kết quả ở `godot.ok`. `ok: false` hoặc có `errors` thì chưa được báo xong.
 - Hiệu ứng nướng sẵn không đổi theo hướng: đòn chém sang trái thì lật node (`scale.x = -1`), không xuất bản thứ hai. Hướng nào không lật được (từ trên so với từ dưới ở góc nghiêng) thì xuất bản riêng và đặt tên theo hướng (`_up`, `_down`).
 
-## 11. Thư viện hiệu ứng của game (RPG, Castle Journey)
+## 11. Thư viện hiệu ứng của game
 
-Nếu thư mục `library/` có mặt, `list_effects` trả thêm các hiệu ứng nhập từ hai game, mỗi cái có `group`: `rpg-<vũ khí>` (sword, katana, dualblades, greataxe, hammer, gauntlet, bow, shuriken, javelin, staff, orb, spellbook, lyre, scythe, stick, flintlock), `rpg-aura`, `rpg-other`, `cj-sourcevfx`, `cj-procedural`. Mở bằng `open_effect {name, group}`.
+`list_effects` trả thêm các hiệu ứng trong `library/` (kèm `library-private/` nếu máy có), mỗi cái có `group`. Bản đi kèm repo là nhóm `cj-procedural`: 14 hiệu ứng Castle Journey (nổ lớn, nổ nhỏ, nổ đôi, tia lửa trúng đòn, khói, bụi, mưa tên trúng, vòng phép tím, cổng hồng, khiên pha lê, hồn ma, cột băng, sét đánh, chữa lành). Máy của chủ dự án còn có các nhóm `rpg-<vũ khí>` (sword, katana, dualblades, greataxe, hammer, gauntlet, bow, shuriken, javelin, staff, orb, spellbook, lyre, scythe, stick, flintlock), `rpg-aura`, `rpg-other`, `cj-sourcevfx` từ thư mục `library-private/`. Mở bằng `open_effect {name, group}`.
 
-- **Dùng làm điểm xuất phát** cho hiệu ứng cùng loại (bảng mục 4 vẫn đúng, thêm hàng "hiệu ứng của game": chọn theo vũ khí hoặc theo `cj-procedural` cho nổ, trúng đòn, khói, bụi, khiên, cổng, sét, chữa lành).
-- Đây là bản **xấp xỉ**. Hiệu ứng làm từ sprite (aura, trúng đòn, tia lửa, vòng phép, nổ) gần bản gốc. Hiệu ứng dựa trên mô hình 3D và mặt nạ shader (vệt chém cung, lốc xoáy, sóng đất) giữ nhịp và màu nhưng khác mép và kiểu tan. Mỗi hiệu ứng ghi phần đã bỏ trong `meta.notes`.
-- Mỗi hiệu ứng mở với camera dùng khi duyệt bản gốc, có thể không phải camera game của người dùng: đặt lại `set_camera` theo guide mục 2 trước khi xuất sang Godot.
-- Texture nằm ở `library/textures/` (PNG, tối đa 512 px). Muốn dùng lại hình của một hiệu ứng cho hiệu ứng khác: `import_texture` với đường dẫn file đó, hoặc sao chép lớp bằng `get_effect` rồi `add_layer`.
+- **Dùng làm điểm xuất phát** cho hiệu ứng cùng loại; đây là bản **xấp xỉ**, gần bản gốc với hiệu ứng làm từ sprite. Hiệu ứng dựa trên mô hình 3D và mặt nạ shader giữ nhịp và màu nhưng khác mép và kiểu tan. Phần đã bỏ ghi trong `meta.notes` của hiệu ứng.
+- Mỗi hiệu ứng mở với camera dùng khi duyệt, có thể không phải camera game của người dùng: đặt lại `set_camera` theo guide mục 2 trước khi xuất sang Godot.
+- Texture nằm trong `textures/` của thư mục thư viện (PNG, tối đa 512 px). Dùng lại hình cho hiệu ứng khác: `import_texture` với đường dẫn file đó.
 - Mô hình 3D nhập vào (`prim: "custom"`, trường `mesh`) chỉ dùng được cho lớp `mesh`; tên mô hình có trong `get_schema mesh`.
-- Hiệu ứng thư viện xuất sang Godot như mọi hiệu ứng khác (mục 10). Kiểm quyền sử dụng tài nguyên trước khi đưa vào game phát hành: nguồn của từng hiệu ứng ở `library/SOURCES.md`.
+- Tài nguyên trong `library-private/` có thể thuộc công ty hoặc gói bên thứ ba: không đưa lên repo công khai và hỏi chủ dự án trước khi đưa vào game phát hành.
 
 ## 12. Kiểm trước khi báo xong
 

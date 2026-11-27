@@ -1,0 +1,164 @@
+{
+ "groups": [
+  {
+   "id": "cj-procedural",
+   "title": "Castle Journey · built-in effects"
+  }
+ ],
+ "effects": [
+  {
+   "name": "Arrow volley hit",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/arrow_volley_hit.json",
+   "swatch": [
+    "#8c8a85",
+    "#bfc4cc",
+    "#ffffe6"
+   ],
+   "note": "Castle Journey: vfx_lib_a.gd"
+  },
+  {
+   "name": "Crystal shield",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/crystal_shield.json",
+   "swatch": [
+    "#6699ff",
+    "#ccf2ff",
+    "#ffffff"
+   ],
+   "note": "Castle Journey: vfx_lib_b.gd · approximated"
+  },
+  {
+   "name": "Dust ring",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/dust_ring.json",
+   "swatch": [
+    "#dbc7a3",
+    "#ebdbbd",
+    "#f2ebd9"
+   ],
+   "note": "Castle Journey: vfx_lib_a.gd"
+  },
+  {
+   "name": "Explosion big",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/explosion_big.json",
+   "swatch": [
+    "#736b66",
+    "#b3b5c2",
+    "#fffce6"
+   ],
+   "note": "Castle Journey: vfx_lib_a.gd"
+  },
+  {
+   "name": "Explosion double",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/explosion_double.json",
+   "swatch": [
+    "#736b66",
+    "#b3b5c2",
+    "#fffce6"
+   ],
+   "note": "Castle Journey: vfx_lib_a.gd"
+  },
+  {
+   "name": "Explosion small",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/explosion_small.json",
+   "swatch": [
+    "#808087",
+    "#b8bac2",
+    "#fff5cc"
+   ],
+   "note": "Castle Journey: vfx_lib_a.gd"
+  },
+  {
+   "name": "Ghost soul",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/ghost_soul.json",
+   "swatch": [
+    "#b380ff",
+    "#ffffff",
+    "#ffffff"
+   ],
+   "note": "Castle Journey: vfx_lib_b.gd"
+  },
+  {
+   "name": "Heal glow",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/heal_glow.json",
+   "swatch": [
+    "#33cc4d",
+    "#73ff80",
+    "#e6ffd9"
+   ],
+   "note": "Castle Journey: vfx_lib_b.gd"
+  },
+  {
+   "name": "Hit spark",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/hit_spark.json",
+   "swatch": [
+    "#ff661a",
+    "#ffd980",
+    "#ffffe6"
+   ],
+   "note": "Castle Journey: vfx_lib_a.gd"
+  },
+  {
+   "name": "Ice pillar",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/ice_pillar.json",
+   "swatch": [
+    "#6699ff",
+    "#d9f2ff",
+    "#e6ffff"
+   ],
+   "note": "Castle Journey: vfx_lib_b.gd · approximated"
+  },
+  {
+   "name": "Lightning strike",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/lightning_strike.json",
+   "swatch": [
+    "#8c8c94",
+    "#cce6ff",
+    "#ffffff"
+   ],
+   "note": "Castle Journey: vfx_lib_b.gd · approximated"
+  },
+  {
+   "name": "Magic circle purple",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/magic_circle_purple.json",
+   "swatch": [
+    "#9933ff",
+    "#66bfff",
+    "#fff2ff"
+   ],
+   "note": "Castle Journey: vfx_lib_b.gd"
+  },
+  {
+   "name": "Portal pink",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/portal_pink.json",
+   "swatch": [
+    "#9933ff",
+    "#ffb3ff",
+    "#ffffff"
+   ],
+   "note": "Castle Journey: vfx_lib_b.gd"
+  },
+  {
+   "name": "Smoke puff",
+   "group": "cj-procedural",
+   "file": "fx/cj-procedural/smoke_puff.json",
+   "swatch": [
+    "#80828a",
+    "#c2c4cc",
+    "#c2c4cc"
+   ],
+   "note": "Castle Journey: vfx_lib_a.gd"
+  }
+ ]
+}

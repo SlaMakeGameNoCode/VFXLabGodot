@@ -83,7 +83,9 @@ Put them in the `env` block of your MCP configuration. The server only listens o
 
 ## Game effect library
 
-If the `library/` folder is present, the editor lists effects imported from two games under **Library** (one collapsible group each), and the MCP tools `list_effects` / `open_effect {name, group}` reach them. They are approximations rebuilt from the original particle settings and can be edited and exported to Godot like any other effect. See [`library/README.md`](library/README.md) for what is faithful and what is not, and [`library/SOURCES.md`](library/SOURCES.md) for where each effect came from. Imported 3D models are rendered by `mesh` layers with `prim: "custom"`.
+The `library/` folder ships the 14 effects built into the Castle Journey game (explosions, hits, smoke, dust, shield, portal, lightning, healing and more). The editor lists them under **Library**, and the MCP tools `list_effects` / `open_effect {name, group}` reach them. They are approximations rebuilt from the game's own settings and can be edited and exported to Godot like any other effect. See [`library/README.md`](library/README.md).
+
+You can add your own: put effects in a `library-private/` folder with the same layout (`index.json`, `fx/`, `textures/`, `meshes.json`). It is read next to `library/` and is ignored by git, so game assets you are not allowed to publish stay on your machine. Imported 3D models are drawn by `mesh` layers with `prim: "custom"`.
 
 ## Godot export
 
