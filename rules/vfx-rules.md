@@ -2,6 +2,14 @@
 
 Bộ luật cho AI làm hiệu ứng qua MCP `vfx-lab` và cho người duyệt. Đọc hết trước khi làm hiệu ứng đầu tiên trong phiên. Yêu cầu của chủ dự án mâu thuẫn với luật thì làm theo chủ dự án và nói rõ luật nào bị bỏ qua.
 
+## 0. Chỉ dùng khi được gọi, xong thì tắt
+
+Luật của chủ dự án (2026-11-30): VFX.LAB chỉ dùng khi chủ dự án gọi đến. Một trình soạn chạy ẩn bỏ quên đã giữ 1,5 GiB RAM và ăn nửa nhân CPU suốt gần 3 ngày.
+
+- Chỉ gọi tool của MCP `vfx-lab` khi chủ dự án nhờ làm, sửa hay xuất hiệu ứng, hoặc gọi tên VFX.LAB. Máy chủ chưa chạy thì tool nào cũng tự bật nó và mở trình soạn, kể cả `status` và `get_guide`.
+- Xong việc thì tắt máy chủ và trình soạn chạy ẩn mà phiên đã bật, rồi mới báo xong; không để chúng chạy tiếp sau phiên. Máy có lệnh `vfx-lab`: chạy `vfx-lab stop` thành một lệnh riêng, rồi kiểm là không còn tiến trình nào của trình soạn chạy ẩn.
+- Chủ dự án còn đang xem hoặc chỉnh trong cửa sổ VFX.LAB thì để máy chủ lại cho cửa sổ đó, chỉ tắt trình soạn chạy ẩn, và ghi trong báo cáo là VFX.LAB còn chạy.
+
 ## 1. Quy trình bắt buộc
 
 1. **Chốt đề bài trước khi đặt lớp.** Ghi ra 6 dòng: loại hiệu ứng (đòn chém, trúng đòn, nổ, đạn, hào quang, hồi máu…), một lần hay lặp, góc camera của game, cỡ trên màn hình game (px), bảng màu (mã hex lấy từ ảnh ref), các nhịp thời gian (mục 6). Thiếu thông tin thì hỏi chủ dự án; không có ai để hỏi thì chọn mặc định ở mục 6 và nói ra.
@@ -166,3 +174,4 @@ add_child(fx)
 - [ ] Đã `save_effect`.
 - [ ] Nếu xuất Godot: `godot.ok` là `true`, sheet ≤ 2048 (hoặc đã nói lý do), đã xem ảnh preview của sheet trên nền ô cờ.
 - [ ] Báo cáo có: video hoặc contact sheet, file Godot, chỗ còn khác ref, chỗ chưa kiểm.
+- [ ] Đã tắt máy chủ và trình soạn chạy ẩn (mục 0), hoặc báo cáo có ghi VFX.LAB còn chạy cho chủ dự án xem.
